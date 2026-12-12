@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const measurementId = 'G-SWQYZ30J20';
-  const publicPaths = new Set(["/", "/long-distance-moving/", "/packing-and-storage/", "/service-areas/", "/service-areas/texas/", "/service-areas/midwest/", "/service-areas/northeast/", "/how-it-works/", "/moving-estimates/", "/about/", "/faqs/", "/get-a-quote/", "/privacy/", "/terms/"]);
+  const publicPaths = new Set(["/", "/long-distance-moving/", "/packing-and-storage/", "/service-areas/", "/service-areas/texas/", "/service-areas/georgia/", "/service-areas/florida/", "/service-areas/los-angeles/", "/service-areas/midwest/", "/service-areas/northeast/", "/how-it-works/", "/moving-estimates/", "/about/", "/faqs/", "/get-a-quote/", "/privacy/", "/terms/"]);
   const analyticsEnabled = location.hostname === 'openroadmovingandstorage.com' && publicPaths.has(location.pathname);
   const pageLocation = location.origin + location.pathname;
   function track(name, parameters = {}) {
