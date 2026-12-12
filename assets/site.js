@@ -74,6 +74,12 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && nav.classList.contains('is-open')) { close(); toggle.focus(); } });
     nav.addEventListener('click', event => { if (event.target.closest('a')) close(); });
   }
+  document.querySelectorAll('a[href^="tel:"]').forEach(link => {
+    link.addEventListener('click', () => track('openroad_call_click', {
+      placement: link.closest('.mobile-bar') ? 'mobile_bar' : link.closest('header') ? 'header' : 'page'
+    }));
+  });
+
   const localToday = new Date();
   const today = `${localToday.getFullYear()}-${String(localToday.getMonth()+1).padStart(2,'0')}-${String(localToday.getDate()).padStart(2,'0')}`;
   document.querySelectorAll('input[type="date"]').forEach(input => { input.min = today; });
@@ -91,7 +97,56 @@
     let current = 0;
     const indicator = form.querySelector('.form-progress');
     const status = form.querySelector('.form-status');
+    const card = form.closest('.quote-card');
+    card.id ||= 'quick-quote';
+    card.querySelector('.card-intro').textContent = 'Share your route and home size. We’ll follow up about availability and pricing.';
+    document.querySelectorAll('a[href="/get-a-quote/"]').forEach(link => {
+      link.href = '#' + card.id;
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const target = form.dataset.submitted ? status : indicator;
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+        card.scrollIntoView({ block: 'start' });
+      });
+    });
+
+    // Keep numeric keyboards and the original ZIP payload for known routes.
+    const zip = form.elements.delivery_zip;
+    const zipLabel = zip.closest('label');
+    const cityLabel = document.createElement('label');
+    cityLabel.className = 'full';
+    cityLabel.textContent = 'Destination city and state';
+    const city = document.createElement('input');
+    city.type = 'text';
+    city.name = 'delivery_city_state';
+    city.placeholder = 'Chicago, IL';
+    city.maxLength = 100;
+    city.required = true;
+    city.pattern = '.*[A-Za-z].*[, ]+[A-Za-z]{2,} *';
+    city.title = 'Enter a city and state, such as Chicago, IL';
+    cityLabel.append(city);
+    const switchMode = document.createElement('button');
+    switchMode.type = 'button';
+    switchMode.className = 'full';
+    switchMode.style.cssText = 'background:none;border:0;color:var(--forest);text-decoration:underline;text-align:left;cursor:pointer;padding:6px 0;font-size:14px;min-height:36px';
+    zipLabel.after(cityLabel, switchMode);
+    function destination(useCity) {
+      zip.disabled = zipLabel.hidden = useCity;
+      zipLabel.style.display = useCity ? 'none' : '';
+      zipLabel.previousElementSibling.classList.toggle('full', useCity);
+      city.disabled = cityLabel.hidden = !useCity;
+      cityLabel.style.display = useCity ? '' : 'none';
+      switchMode.textContent = useCity ? 'Use a destination ZIP instead' : 'No destination ZIP yet? Use city and state';
+    }
+    destination(false);
+    switchMode.addEventListener('click', () => {
+      destination(city.disabled);
+      (city.disabled ? zip : city).focus();
+    });
     function showStep(next, focus = true) {
+      if (next > current) track('openroad_quote_step', { form_id: formId, step_number: next + 1 });
       current = next;
       sections.forEach((section, index) => { section.hidden = index !== current; section.disabled = index !== current; });
       indicator.textContent = `Step ${current + 1} of ${sections.length} · ${['Your move', 'Move details', 'Your contact details'][current]}`;
@@ -113,7 +168,7 @@
       sections.forEach(section => { section.disabled = false; });
       if (!form.checkValidity()) {
         event.preventDefault();
-        const firstInvalid = form.querySelector(':invalid');
+        const firstInvalid = form.querySelector('input:invalid,select:invalid,textarea:invalid');
         const invalidStep = sections.findIndex(section => section.contains(firstInvalid));
         showStep(Math.max(0, invalidStep), false);
         firstInvalid?.reportValidity();
@@ -138,6 +193,9 @@
           current_page_url: location.origin + location.pathname,
           ...Object.fromEntries(new FormData(form))
         };
+        if (!city.disabled) {
+          payload.move_notes = 'Destination: ' + city.value.trim() + '\n' + (payload.move_notes || '');
+        }
         const response = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
