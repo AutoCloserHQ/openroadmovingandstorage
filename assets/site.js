@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const measurementId = 'G-SWQYZ30J20';
-  const publicPaths = new Set(["/", "/long-distance-moving/", "/packing-and-storage/", "/service-areas/", "/service-areas/texas/", "/service-areas/georgia/", "/service-areas/florida/", "/service-areas/los-angeles/", "/service-areas/midwest/", "/service-areas/northeast/", "/how-it-works/", "/moving-estimates/", "/about/", "/faqs/", "/get-a-quote/", "/privacy/", "/terms/"]);
+  const publicPaths = new Set(["/", "/long-distance-moving/", "/packing-and-storage/", "/service-areas/", "/service-areas/texas/", "/service-areas/georgia/", "/service-areas/florida/", "/service-areas/los-angeles/", "/service-areas/midwest/", "/service-areas/northeast/", "/how-it-works/", "/moving-estimates/", "/about/", "/faqs/", "/get-a-quote/", "/privacy/", "/terms/", "/moving-routes/dallas-to-florida/", "/moving-routes/houston-to-georgia/", "/moving-routes/florida-to-texas/", "/moving-routes/new-york-to-florida/", "/moving-routes/los-angeles-to-texas/"]);
   const analyticsEnabled = location.hostname === 'openroadmovingandstorage.com' && publicPaths.has(location.pathname);
   const pageLocation = location.origin + location.pathname;
   function track(name, parameters = {}) {
@@ -84,7 +84,7 @@
   const today = `${localToday.getFullYear()}-${String(localToday.getMonth()+1).padStart(2,'0')}-${String(localToday.getDate()).padStart(2,'0')}`;
   document.querySelectorAll('input[type="date"]').forEach(input => { input.min = today; });
   document.querySelectorAll('.quote-form').forEach(form => {
-    const formId = location.pathname === '/' ? 'homepage_quote' : 'contact_quote';
+    const formId = location.pathname === '/' ? 'homepage_quote' : form.elements.route_page ? 'route_quote' : 'contact_quote';
     let started = false;
     function recordStart(event) {
       if (started || !event.isTrusted || !event.target.matches('input:not([type="hidden"]):not([name="botcheck"]),select,textarea')) return;
